@@ -1,6 +1,15 @@
 name: 部署到 Cloudflare Workers
 
+# 触发规则：1.手动按钮 2.main分支指定文件push自动部署
 on:
+  # 手动触发（仓库 Actions 页面会出现 Run workflow 按钮）
+  workflow_dispatch:
+    inputs:
+      deploy_note:
+        description: '部署备注（可选）'
+        required: false
+        default: '手动一键部署'
+  # 原有自动推送触发逻辑不变
   push:
     branches: [ main ]
     paths:
@@ -10,9 +19,10 @@ on:
       - '.github/workflows/deploy.yml'
 
 jobs:
-  deploy:  # job ID 必须使用英文
+  deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    # 现在支持 push 事件 或 手动点击触发
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     
     steps:
       - name: 检出代码
